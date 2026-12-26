@@ -9,8 +9,9 @@ Games stored physically on SD2 are bind-mounted back to their original `/roms/<s
 > **1.0.0** adds runtime detection and busy-card checks. Close games and video previews before unmounting. Wait for confirmation before removing the card. Formatting erases the selected device.
 
 > [!WARNING]
-> **R36S-V12 | SD2 reinsertion**  
+> **R36S-V12 | SD2 reinsertion**
 > The tested unit kept the device listed after removal, so automatic reinsertion detection failed. Prefer booting with SD2 inserted. Close games and previews, select **Safely unmount SD2** and wait for confirmation before removal. After reinsertion, use **D · Detect SD2 now**. If that fails, shut down from the menu and boot with SD2 inserted. Manual detection worked in testing, but the kernel logged MMC error -110 and an exFAT warning. If warnings appear, back up your data and check the unmounted card before further writes. Avoid formatting to fix detection.
+
 ## Features
 
 - Detects candidate secondary storage devices and protects devices containing `/`, `/boot`, or `/roms`.
