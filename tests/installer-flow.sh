@@ -63,7 +63,8 @@ old_version="$(package_version_of "$old_archive")"
 printf '' > "$test_root/events"
 ANSWER=yes
 MENU_CHOICE=choose
-ZIP_CHOICE=3
+ZIP_CHOICE=$(list_local_packages | awk -v old="$old_archive" '$0 == old {print NR-1}')
+[[ -n "$ZIP_CHOICE" ]]
 main
 rg -q "Selected: $old_version" "$test_root/events"
 rg -q 'MESSAGE: ZIP verification' "$test_root/events"

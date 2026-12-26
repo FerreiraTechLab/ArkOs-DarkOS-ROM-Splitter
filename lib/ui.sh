@@ -597,7 +597,7 @@ unmount_sd2_ui() {
     if ((had_binds)); then ES_RESTART_PENDING=1; fi
     ui_msg "SD2" "Unmounted safely."
   else
-    ui_msg "SD2" "Unmount failed. Check the log."
+    ui_msg "SD2" "Cannot unmount SD2. Close games and video previews, then retry. Do not remove the card. Check the log."
   fi
   return 0
 }

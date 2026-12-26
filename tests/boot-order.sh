@@ -7,7 +7,7 @@ trap 'rm -rf -- "$test_root"' EXIT
 
 app_dir="$test_root/app"
 mkdir -p "$app_dir"
-unzip -q "$repo_dir/dist/ROM-Splitter-1.0.0-rc19.zip" -d "$app_dir"
+unzip -q "$repo_dir/dist/ROM-Splitter-1.0.0-rc20.zip" -d "$app_dir"
 export ROMS_ROOT="$test_root/roms"
 export ROMS2_SYSTEMD_DIR="$test_root/systemd"
 export ROMS2_SYSTEM_TOOLS_DIR="$test_root/system-tools"

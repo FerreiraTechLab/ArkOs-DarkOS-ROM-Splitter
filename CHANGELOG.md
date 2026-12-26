@@ -12,6 +12,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Improved handling and resolution of duplicate games across SD1 and SD2.
 - Optional automatic discovery of new SD2 games during startup.
 
+## [1.0.0-rc20] - 2026-12-26
+
+### Changes
+
+- Detect the registered exFAT card after boot through udev and systemd. Use **D — Detect SD2 now** in the manager. Duplicate UUIDs are rejected.
+- Check for open files before unmounting. Close games and video previews first. If unmounting fails, leave the card inserted.
+- Enable optional directory mounts with `ROMS2_HYBRID=1`. Transfers and deletions expand only the affected system. Optional `ROMS2_ES_METADATA=1` allows managed directories and recognized EmulationStation metadata.
+- Reduce registry rewrites at startup and stop on mount errors.
+
 ## [1.0.0-rc19] - 2026-09-21
 
 ### Fixed
@@ -563,7 +572,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Shared files referenced by multiple playlists are not yet tracked through a global dependency index.
 - Existing SD1/SD2 conflicts are reported but require manual resolution.
 
-[Unreleased]: https://github.com/FerreiraTechLab/ArkOS-SD2-Manager/compare/v1.0.0-rc16...HEAD
+[Unreleased]: https://github.com/wesleiferreira98/ArkOS-SD2-Manager/compare/1.0.0-rc20...HEAD
 [1.0.0-rc16]: https://github.com/FerreiraTechLab/ArkOS-SD2-Manager/compare/v1.0.0-rc15...v1.0.0-rc16
 [1.0.0-rc15]: https://github.com/FerreiraTechLab/ArkOS-SD2-Manager/compare/v1.0.0-rc14...v1.0.0-rc15
 [1.0.0-rc14]: https://github.com/FerreiraTechLab/ArkOS-SD2-Manager/compare/v1.0.0-rc13...v1.0.0-rc14

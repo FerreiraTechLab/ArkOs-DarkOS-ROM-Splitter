@@ -6,7 +6,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and known limitations.
 
 Games stored physically on SD2 are bind-mounted back to their original `/roms/<system>/<game>` locations. If SD2 is absent, the console and games remaining on SD1 continue to work normally.
 
-> **Release candidate:** version 1.0.0-rc19 makes EmulationStation wait for SD2 link restoration before scanning ports. rc18 opened and restored SD2 games on an R36H; the new boot ordering awaits a reboot test. A direct upgrade from rc15 passed local tests. Broader ArkOS/dArkOS hardware coverage is welcome. Formatting permanently erases the selected device, so verify the selected card carefully.
+> **1.0.0-rc20** adds runtime detection and busy-card checks. Close games and video previews before unmounting. Wait for confirmation before removing the card. Formatting erases the selected device.
 
 ## Features
 
@@ -62,7 +62,7 @@ Administrative operations use `sudo` when the manager is not running as root.
 The release contains two files:
 
 ```text
-ROM-Splitter-1.0.0-rc19.zip
+ROM-Splitter-1.0.0-rc20.zip
 Install ROM Splitter.sh
 ```
 
@@ -306,13 +306,15 @@ Set `ROMS2_HYBRID=1` in the installed `config/roms2.conf` and restart with the c
 
 Activation can bind an entire system if SD1's directory is empty or absent and SD2 contains at least eight direct regular files matching the manifest exactly. Hidden extras, subdirectories, duplicate entries, missing files and local media prevent grouping. Tools, ports, BIOS, saves, backup and themes are excluded. Mixed systems keep per-item binds.
 
+With hybrid mode enabled, set `ROMS2_ES_METADATA=1` to allow manifest-listed directories and extra `gamelist.xml`, `gamelist.xml.old`, `images` and `media` entries. Other extras still prevent grouping.
+
 **New files written through a grouped directory go to SD2.** This includes saves, screenshots and frontend metadata. Such extras can prevent grouping next time and remain on SD2 outside the manifest. Use separate save storage or keep hybrid mode disabled when games write beside ROMs. Review extra files before disabling. Maintenance expands grouped binds to individual mounts, which can take time. Close games first. Boot or reactivate the card to regroup.
 
 Run `bash tests/hybrid.sh` for planner checks. In a disposable Linux VM as root, run `unshare -m --propagation private bash tests/hybrid.sh --vm` for real bind mounts with temporary data.
 
 ## SD2 insertion after boot (experimental)
 
-Install using the matching installer and ZIP. The installer adds a udev rule and a systemd template. Both require the system's udev, systemd and flock. An exFAT partition add event can activate the registered, unique ROMS2_UUID. Only a matching inserted device is accepted. No polling runs in the background. A missing card at boot is normal.
+Install using the matching installer and ZIP. The installer adds a udev rule and a systemd template. Both require the system's udev, systemd and flock. Safe removal requires fuser. An exFAT partition add event can activate the registered, unique ROMS2_UUID. Only a matching inserted device is accepted. No polling runs in the background. A missing card at boot is normal.
 
 While the manager holds the storage lock, use **D — Detect SD2 now**. Detection retries enumeration five times at one-second intervals. Manual detection also accepts a unique ROMS2 label. Never remove an active card. Close games, choose **Safely unmount SD2**, and wait for confirmation. Use **Activate/switch** to change cards. Automatic insertion never switches cards or restarts the frontend. Open the manager and exit to request a list refresh after automatic activation. A volume already mounted elsewhere must first be safely unmounted.
 
