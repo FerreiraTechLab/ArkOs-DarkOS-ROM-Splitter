@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 ROMS_DIR="${ROMS_ROOT:-/roms}"
 SYSTEMD_DIR="${ROMS2_SYSTEMD_DIR:-/etc/systemd/system}"
+sudo systemctl disable --now roms2-poll.timer 2>/dev/null || true
+sudo rm -f "$SYSTEMD_DIR/roms2-poll.timer" "$SYSTEMD_DIR/roms2-poll.service"
 sudo systemctl disable --now roms2-manager.service 2>/dev/null || true
 sudo rm -f "$SYSTEMD_DIR/roms2-insert@.service" "${SYSTEMD_DIR%/systemd/system}/udev/rules.d/95-roms2-insert.rules"
   if [[ "$SYSTEMD_DIR" == /etc/systemd/system ]]; then sudo udevadm control --reload-rules; fi

@@ -104,3 +104,29 @@ wait_sd2_partition() {
   done
   return 1
 }
+
+# A stale MMC node may still carry the old udev UUID. Probe the media itself.
+probe_registered_sd2() {
+  local part=$1 result
+  [[ -n ${ROMS2_UUID:-} ]] || return 1
+  result=$(run_root timeout 8 blkid -p -o export "$part") || return 1
+  grep -Fxq "TYPE=exfat" <<< "$result" &&
+    grep -Fxq "UUID=$ROMS2_UUID" <<< "$result"
+}
+
+poll_registered_sd2() {
+  local part
+  if [[ -e "$STATE_DIR/.ejected" ]]; then
+    # Rearm only after the recorded node disappears. Never probe during eject.
+    local node
+    read -r node < "$STATE_DIR/.ejected" || return 0
+    [[ $node == /dev/* && ! -e "$node" ]] || return 0
+    rm -f -- "$STATE_DIR/.ejected" || return 1
+    return 0
+  fi
+  findmnt -rn "$ROMS2_ROOT" >/dev/null && return 0
+  load_config || return 0
+  [[ -n ${ROMS2_UUID:-} ]] || return 0
+  part=$(runtime_partition "") || return 0
+  detect_inserted_sd2 "${part##*/}" || log "Fallback detection skipped ($?)"
+}

@@ -187,6 +187,46 @@ verify_directory_checksums() {
   [[ "$(directory_digest "$1")" == "$(directory_digest "$2")" ]]
 }
 
+# Only publish a verified payload. A retry uses a fresh directory so an
+# interrupted writer cannot corrupt its successor or block the final path.
+stage_copy() (
+  local src=$1 dst=$2 card=$3 work payload
+  [[ ! -e "$dst" && ! -L "$dst" ]] || return 1
+  mkdir -p -- "${dst%/*}" || return 1
+  local key ticket old dir bytes
+  key=$(printf '%s\0' "$src" "$dst" "${CURRENT_SD2_UUID:-}" | sha256sum) || return 1
+  ticket="$STATE_DIR/transfer-${key%% *}"
+  exec 8>"$ticket.lock" || return 1
+  flock -n 8 || return 1
+  # Only reclaim a recorded regular file that still matches the source prefix.
+  if [[ -f "$ticket" ]] && read -r old < "$ticket" &&
+     [[ $old =~ ^\.romsplitter\.[a-zA-Z0-9]{8}\.partial$ ]]; then
+    dir="${dst%/*}/$old"
+    if [[ -f "$src" && -f "$dir/data" && ! -L "$dir" && ! -L "$dir/data" ]]; then
+      bytes=$(stat -c %s "$dir/data") || return 1
+      if cmp -s -n "$bytes" -- "$src" "$dir/data"; then
+        unlink "$dir/data" || return 1
+        rmdir "$dir" || log "Other files preserved in $dir"
+      fi
+    fi
+  fi
+  work=$(mktemp -d "${dst%/*}/.romsplitter.XXXXXXXX.partial") || return 1
+  printf '%s\n' "${work##*/}" > "$ticket" || return 1
+  payload="$work/data"
+  log "Staging $src in $work"
+  if ! copy_with_progress "$src" "$payload" "Moving to $card" ||
+     ! verify_copy_with_progress "$src" "$payload" "Verifying $card copy"; then
+    rm -rf -- "$work"
+    return 1
+  fi
+  mv -nT -- "$payload" "$dst" && [[ ! -e "$payload" ]] || {
+    log "Publication conflict at $dst. Preserved $work"
+    return 1
+  }
+  rmdir -- "$work" || log "Check staging directory $work"
+  rm -f -- "$ticket" || log "Stale transfer record $ticket"
+)
+
 move_to_sd2() {
   expand_system_binds "$1" || return 1
   local rel="$1"
@@ -203,31 +243,24 @@ move_to_sd2() {
   (( free > size + 10485760 )) || { fail "Not enough free space on SD2."; return 1; }
   kind="file"; [[ -d "$src" ]] && kind="dir"
 
-  copy_with_progress "$src" "$dst" "Moving to SD2" || {
-    rm -rf -- "$dst"
-    fail "Copy was cancelled or failed. Original was preserved."
-    return 1
-  }
-  verify_copy_with_progress "$src" "$dst" "Verifying SD2 copy" || {
-    rm -rf -- "$dst"
-    fail "Copy verification failed. Original was preserved."
+  local backup="${src}.roms2-tmp-backup"
+  [[ ! -e "$backup" && ! -L "$backup" ]] || { fail "Existing backup: $backup"; return 1; }
+  stage_copy "$src" "$dst" SD2 || {
+    fail "Transfer failed or destination in use. Original preserved."
     return 1
   }
 
   show_finalizing_transfer "Creating the SD2 link and safely removing the SD1 source..."
-  local backup="${src}.roms2-tmp-backup"
-  mv -- "$src" "$backup"
+  mv -nT -- "$src" "$backup" && [[ ! -e "$src" ]] || return 1
 
   if ! bind_item "$dst" "$src" "$rel"; then
-    rm -rf -- "$src" 2>/dev/null || true
-    mv -- "$backup" "$src"
-    rm -rf -- "$dst"
+    mv -nT -- "$backup" "$src" || return 1
     fail "Bind mount failed. Original was restored."
     return 1
   fi
 
+  manifest_add "$rel" "$kind" || return 1
   rm -rf -- "$backup"
-  manifest_add "$rel" "$kind"
   mark_game_library_mutation
   log "Moved to SD2: $rel"
 }
@@ -247,23 +280,22 @@ move_to_sd1() {
   kind="file"; [[ -d "$src" ]] && kind="dir"
 
   [[ ! "$ROMS_ROOT/${rel%%/*}" -ef "$ROMS2_ROOT/${rel%%/*}" ]] || return 1
-  unbind_one "$dst" || return 1
-  [[ ! -e "$dst" ]] || safe_managed_placeholder "$dst" "$kind" || return 1
-  rm -rf -- "$dst"
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    active_bind_contains "$rel" && [[ "$dst" -ef "$src" ]] || return 1
+    unbind_one "$dst" || return 1
+    if [[ -e "$dst" || -L "$dst" ]]; then
+      safe_managed_placeholder "$dst" "$kind" || return 1
+      if [[ "$kind" == dir ]]; then rmdir -- "$dst" || return 1
+      else unlink "$dst" || return 1; fi
+    fi
+  fi
   mkdir -p "$(dirname "$dst")"
 
-  copy_with_progress "$src" "$dst" "Moving to SD1" || {
-    rm -rf -- "$dst"
-    bind_item "$src" "$dst" "$rel" || true
-    fail "Copy was cancelled or failed. SD2 copy was preserved."
+  stage_copy "$src" "$dst" SD1 || {
+    if [[ ! -e "$dst" && ! -L "$dst" ]]; then bind_item "$src" "$dst" "$rel" || true; fi
+    fail "Transfer failed or destination in use. Original preserved."
     return 1
   }
-  if ! verify_copy_with_progress "$src" "$dst" "Verifying SD1 copy"; then
-    rm -rf -- "$dst"
-    bind_item "$src" "$dst" "$rel" || true
-    fail "Copy verification failed. SD2 copy was preserved."
-    return 1
-  fi
 
   show_finalizing_transfer "Removing the SD2 source and updating storage records..."
   rm -rf -- "$src"

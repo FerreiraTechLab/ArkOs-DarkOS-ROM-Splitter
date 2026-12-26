@@ -9,7 +9,10 @@ source "$BASE_DIR/lib/games.sh"
 source "$BASE_DIR/lib/groups.sh"
 ensure_runtime_dirs
 exec 9<"$STATE_DIR"
-if [[ ${1:-} == --insert ]]; then
+if [[ ${1:-} == --poll ]]; then
+  flock -n 9 || exit 0
+  poll_registered_sd2
+elif [[ ${1:-} == --insert ]]; then
   [[ ${2:-} =~ ^(mmcblk[0-9]+p[0-9]+|sd[a-z]+[0-9]+|nvme[0-9]+n[0-9]+p[0-9]+)$ ]] || exit 0
   flock -n 9 || exit 0
   detect_inserted_sd2 "$2" || {
@@ -18,6 +21,7 @@ if [[ ${1:-} == --insert ]]; then
   }
 else
   flock -w 10 9 || exit 1
+  rm -f -- "$STATE_DIR/.ejected"
   # Absence is normal. Do not schedule restarts racing a later insert.
   if ! find_sd2_partition >/dev/null; then
     if ! findmnt -rn "$ROMS2_ROOT" >/dev/null 2>&1; then

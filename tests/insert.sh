@@ -29,7 +29,8 @@ findmnt(){
 }
 sleep(){ echo "$row" > "$root/rows"; echo retry >> "$root/retries"; }
 run_root(){
-  if [[ "$1" == mount && "$2" == -t ]]; then touch "$root/mounted"
+  if [[ "$1" == timeout ]]; then printf "TYPE=exfat\nUUID=ABCD-1234\n"
+  elif [[ "$1" == mount && "$2" == -t ]]; then touch "$root/mounted"
   elif [[ "$1" == umount && "$2" == "$ROMS2_ROOT" ]]; then rm "$root/mounted"
   elif [[ ${vm:-0} == 1 ]]; then "$@"
   else [[ "$1" == mount && "$2" == --bind ]]; fi
@@ -59,5 +60,11 @@ unmount_sd2
 [[ ! -e "$root/mounted" && ! -s "$(active_binds_file)" ]]
 expect 0 manual
 [[ $SWITCH_BOUND == 10 ]]
+unmount_sd2
+poll_registered_sd2
+[[ ! -e "$root/mounted" ]]
+[[ ! -e "$STATE_DIR/.ejected" ]]
+poll_registered_sd2
+[[ -e "$root/mounted" && $SWITCH_BOUND == 10 ]]
 unmount_sd2
 echo insert-ok

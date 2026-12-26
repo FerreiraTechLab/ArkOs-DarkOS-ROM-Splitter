@@ -98,7 +98,27 @@ cat > "$SERVICE_TMP" <<'EOF2'
 ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", KERNEL=="mmcblk*p*|sd*[0-9]|nvme*n*p*", ENV{ID_FS_TYPE}=="exfat", TAG+="systemd", ENV{SYSTEMD_WANTS}+="roms2-insert@%k.service"
 EOF2
 sudo cp "$SERVICE_TMP" "$rules_dir/95-roms2-insert.rules"
+cat > "$SERVICE_TMP" <<EOF2
+[Unit]
+Description=Check for registered ROM Splitter card
+After=roms2-manager.service
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=$BASE_DIR/boot/roms2-mount.sh --poll
+EOF2
+sudo cp "$SERVICE_TMP" "$SYSTEMD_DIR/roms2-poll.service"
+cat > "$SERVICE_TMP" <<'EOF2'
+[Timer]
+OnActiveSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target
+EOF2
+sudo cp "$SERVICE_TMP" "$SYSTEMD_DIR/roms2-poll.timer"
 sudo systemctl daemon-reload
+sudo systemctl enable --now roms2-poll.timer
 if [[ "$SYSTEMD_DIR" == /etc/systemd/system ]]; then sudo udevadm control --reload-rules; fi
 sudo systemctl enable roms2-manager.service
 

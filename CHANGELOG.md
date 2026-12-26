@@ -4,6 +4,11 @@ All notable changes to ROM Splitter will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.0 (2026-12-26)
+
+- Poll for registered SD2 media and validate the live exFAT UUID. Respect safe eject.
+- Stage transfers in private .partial directories and retry interrupted copies without replacing conflicting files.
+
 ## [Unreleased][Unreleased]
 
 ### Planned

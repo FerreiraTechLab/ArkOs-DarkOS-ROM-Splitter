@@ -6,8 +6,11 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and known limitations.
 
 Games stored physically on SD2 are bind-mounted back to their original `/roms/<system>/<game>` locations. If SD2 is absent, the console and games remaining on SD1 continue to work normally.
 
-> **1.0.0-rc20** adds runtime detection and busy-card checks. Close games and video previews before unmounting. Wait for confirmation before removing the card. Formatting erases the selected device.
+> **1.0.0** adds runtime detection and busy-card checks. Close games and video previews before unmounting. Wait for confirmation before removing the card. Formatting erases the selected device.
 
+> [!WARNING]
+> **R36S-V12 | SD2 reinsertion**  
+> The tested unit kept the device listed after removal, so automatic reinsertion detection failed. Prefer booting with SD2 inserted. Close games and previews, select **Safely unmount SD2** and wait for confirmation before removal. After reinsertion, use **D · Detect SD2 now**. If that fails, shut down from the menu and boot with SD2 inserted. Manual detection worked in testing, but the kernel logged MMC error -110 and an exFAT warning. If warnings appear, back up your data and check the unmounted card before further writes. Avoid formatting to fix detection.
 ## Features
 
 - Detects candidate secondary storage devices and protects devices containing `/`, `/boot`, or `/roms`.
@@ -62,7 +65,7 @@ Administrative operations use `sudo` when the manager is not running as root.
 The release contains two files:
 
 ```text
-ROM-Splitter-1.0.0-rc20.zip
+ROM-Splitter-1.0.0.zip
 Install ROM Splitter.sh
 ```
 
@@ -314,8 +317,11 @@ Run `bash tests/hybrid.sh` for planner checks. In a disposable Linux VM as root,
 
 ## SD2 insertion after boot (experimental)
 
-Install using the matching installer and ZIP. The installer adds a udev rule and a systemd template. Both require the system's udev, systemd and flock. Safe removal requires fuser. An exFAT partition add event can activate the registered, unique ROMS2_UUID. Only a matching inserted device is accepted. No polling runs in the background. A missing card at boot is normal.
+Install using the matching installer and ZIP. The installer adds a udev rule and a systemd template. Both require the system's udev, systemd and flock. Safe removal requires fuser. An exFAT partition add event can activate the registered, unique ROMS2_UUID. Only a matching inserted device is accepted. A systemd timer checks every 30 seconds for a registered card. Safe eject suspends polling until a new insert event, manual detection or reboot. Use Detect SD2 now if the kernel misses reinsertion. A missing card at boot is normal.
 
 While the manager holds the storage lock, use **D — Detect SD2 now**. Detection retries enumeration five times at one-second intervals. Manual detection also accepts a unique ROMS2 label. Never remove an active card. Close games, choose **Safely unmount SD2**, and wait for confirmation. Use **Activate/switch** to change cards. Automatic insertion never switches cards or restarts the frontend. Open the manager and exit to request a list refresh after automatic activation. A volume already mounted elsewhere must first be safely unmounted.
 
 Run `bash tests/insert.sh` for simulated discovery. In a disposable Linux VM only, run `unshare -m --propagation private bash tests/insert.sh --vm` or `unshare -m --propagation private bash tests/stress-vm.sh 5000` (also accepts 10000). These tests simulate card detection and use real game bind mounts.
+
+### Interrupted copies
+Retry the same transfer. The original stays in place during copying. A verified copy is published without replacing an existing destination. A retry starts over and can reclaim a recorded partial file matching the source prefix. Inspect hidden .romsplitter.*.partial directories manually for interrupted folders or conflicts. Keep both copies if interrupted during finalization.

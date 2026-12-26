@@ -166,6 +166,7 @@ unmount_all_binds() {
 
 unmount_sd2() {
   sync_manifest_cache
+  printf '%s\n' "$(mounted_sd2_partition || true)" > "$STATE_DIR/.ejected" || return 1
   unmount_all_binds || { fail "Could not safely deactivate every SD2 bind."; return 1; }
   [[ "${ROMS2_DEMO:-0}" == 1 ]] && { log "Demo SD2 unmounted"; return 0; }
   if findmnt -rn "$ROMS2_ROOT" >/dev/null 2>&1; then
@@ -455,12 +456,21 @@ detect_inserted_sd2() {
     runtime_expected_uuid=$ROMS2_UUID
   fi
   part=$(wait_sd2_partition "$event") || return 1
+  load_config || return 1
+  if [[ -n ${ROMS2_UUID:-} ]]; then
+    runtime_expected_uuid=$ROMS2_UUID
+    [[ "$(runtime_partition "")" == "$part" ]] || return 1
+  fi
   runtime_expected_part=$part
   findmnt -rn "$ROMS2_ROOT" >/dev/null 2>&1 && return 2
   # Leave volumes mounted elsewhere under their current owner's control.
   findmnt -rn -S "$part" >/dev/null 2>&1 && return 3
   [[ ! -s "$(active_binds_file)" ]] || return 4
+  if [[ -n "$runtime_expected_uuid" ]]; then
+    probe_registered_sd2 "$part" || return 1
+  fi
   mount_sd2 || return 5
+  rm -f -- "$STATE_DIR/.ejected"
   rebuild_binds "" activate || return 5
   if ((SWITCH_NEW_BINDS > 0)) && [[ "$event" != manual ]]; then
     : > "$STATE_DIR/.refresh-pending"
