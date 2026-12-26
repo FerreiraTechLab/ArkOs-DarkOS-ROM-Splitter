@@ -60,7 +60,23 @@ migrate_legacy_bind_registry() {
   : > "$marker"
 }
 
+# fuser -m matches the filesystem, including files opened via game binds.
+check_sd2_idle() {
+  [[ "${ROMS2_DEMO:-0}" != 1 ]] || return 0
+  mountpoint -q "$ROMS2_ROOT" || return 0
+  local rc=0
+  run_root sh -c 'command -v fuser >/dev/null || exit 127
+    fuser -s -m -M "$1"' sh "$ROMS2_ROOT" || rc=$?
+  case "$rc" in
+    1) return 0 ;;
+    0) fail "SD2 busy. Close games, previews and open files before retrying." ;;
+    *) fail "Could not check SD2 users (status $rc)." ;;
+  esac
+  return 1
+}
+
 deactivate_recorded_binds() {
+  check_sd2_idle || return 1
   local registry card_id rel kind target failures=0
   migrate_legacy_bind_registry
   registry="$(active_binds_file)"
@@ -75,7 +91,7 @@ deactivate_recorded_binds() {
       fail "Refusing to detach unrelated system mount: $rel"
       return 1
     fi
-    unbind_one "$target" || { failures=$((failures+1)); continue; }
+    unbind_one "$target" || return 1
     [[ "$kind" != system ]] || continue
     remove_managed_placeholder "$rel" "$kind" || failures=$((failures+1))
   done < "$registry"
@@ -342,10 +358,18 @@ expand_system_binds() {
   grep -q $'\tsystem$' "$registry" || { [[ $? == 1 ]] && return 0; return 1; }
   while IFS=$'\t' read -r card sys kind; do
     [[ "$kind" == system ]] || continue
+    [[ -z "${1:-}" || "$sys" == "${1%%/*}" ]] || continue
     mount_sd2 || return 1
     [[ "$card" == "$(active_card_id)" ]] || return 1
-    deactivate_recorded_binds || return 1
-    rebuild_binds || return 1
+    if [[ -n "${1:-}" ]]; then
+      [[ "$sys" =~ ^[a-zA-Z0-9_-]+$ && "$ROMS_ROOT/$sys" -ef "$ROMS2_ROOT/$sys" ]] || return 1
+      run_root umount "$ROMS_ROOT/$sys" || return 1
+      active_bind_remove "$sys" || return 1
+      rebuild_binds "" split "$sys" || return 1
+    else
+      deactivate_recorded_binds || return 1
+      rebuild_binds || return 1
+    fi
     [[ $SWITCH_CONFLICTS == 0 && $SWITCH_MISSING == 0 ]] || return 1
     return 0
   done < "$registry"
@@ -359,7 +383,7 @@ rebuild_binds() {
   local rel kind src dst registry card_id BIND_WAS_ACTIVE=0
   local -A seen=() grouped=()
   registry="$(active_binds_file)"
-  [[ ! -s "$registry" ]] || registry=""
+  [[ "${2:-}" == split || ! -s "$registry" ]] || registry=""
   card_id="$(active_card_id || true)"
   SWITCH_BOUND=0
   SWITCH_NEW_BINDS=0
@@ -377,6 +401,7 @@ rebuild_binds() {
   while IFS=$'\t' read -r rel kind; do
     [[ -n "$rel" ]] || continue
     [[ "$rel" == \#* ]] && continue
+    [[ "${2:-}" != split || "$rel" == "$3/"* ]] || continue
     processed=$((processed+1))
     inventory_progress "$progress_fd" $((5 + processed * 65 / (total > 0 ? total : 1))) \
       "Rebuilding game links: $processed/$total"

@@ -188,7 +188,7 @@ verify_directory_checksums() {
 }
 
 move_to_sd2() {
-  expand_system_binds || return 1
+  expand_system_binds "$1" || return 1
   local rel="$1"
   validate_manifest_rel "$rel" || { fail "Invalid or unsupported item path: $rel"; return 1; }
   mount_sd2 || return 1
@@ -233,7 +233,7 @@ move_to_sd2() {
 }
 
 move_to_sd1() {
-  expand_system_binds || return 1
+  expand_system_binds "$1" || return 1
   local rel="$1"
   validate_manifest_rel "$rel" || { fail "Invalid or unsupported item path: $rel"; return 1; }
   mount_sd2 || return 1
@@ -332,7 +332,7 @@ move_group_to_sd1() {
 }
 
 delete_item_permanently() {
-  expand_system_binds || return 1
+  expand_system_binds "$1" || return 1
   local rel="$1" location src_sd1 src_sd2
   src_sd1="$ROMS_ROOT/$rel"
   src_sd2="$ROMS2_ROOT/$rel"
