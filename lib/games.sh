@@ -54,6 +54,8 @@ item_location() {
   local rel="$1"
   if [[ "${ROMS2_DEMO:-0}" == 1 && -L "$ROMS_ROOT/$rel" ]]; then
     printf 'SD2\n'
+  elif [[ -e "$ROMS_ROOT/$rel" && "$ROMS_ROOT/$rel" -ef "$ROMS2_ROOT/$rel" ]]; then
+    printf 'SD2\n'
   elif mountpoint -q "$ROMS_ROOT/$rel" 2>/dev/null; then
     printf 'SD2\n'
   elif manifest_contains "$rel"; then

@@ -299,3 +299,21 @@ SD2 stores the persistent bind manifest at:
 ```
 
 At boot, `roms2-manager.service` mounts the configured SD2 by UUID and recreates every registered bind mount. The absence of SD2 does not prevent normal SD1 startup.
+
+## Experimental hybrid mounts
+
+Set `ROMS2_HYBRID=1` in the installed `config/roms2.conf` and restart with the card inserted. The default is off. Set it to 0 and restart to return to individual binds before downgrading.
+
+Activation can bind an entire system if SD1's directory is empty or absent and SD2 contains at least eight direct regular files matching the manifest exactly. Hidden extras, subdirectories, duplicate entries, missing files and local media prevent grouping. Tools, ports, BIOS, saves, backup and themes are excluded. Mixed systems keep per-item binds.
+
+**New files written through a grouped directory go to SD2.** This includes saves, screenshots and frontend metadata. Such extras can prevent grouping next time and remain on SD2 outside the manifest. Use separate save storage or keep hybrid mode disabled when games write beside ROMs. Review extra files before disabling. Maintenance expands grouped binds to individual mounts, which can take time. Close games first. Boot or reactivate the card to regroup.
+
+Run `bash tests/hybrid.sh` for planner checks. In a disposable Linux VM as root, run `unshare -m --propagation private bash tests/hybrid.sh --vm` for real bind mounts with temporary data.
+
+## SD2 insertion after boot (experimental)
+
+Install using the matching installer and ZIP. The installer adds a udev rule and a systemd template. Both require the system's udev, systemd and flock. An exFAT partition add event can activate the registered, unique ROMS2_UUID. Only a matching inserted device is accepted. No polling runs in the background. A missing card at boot is normal.
+
+While the manager holds the storage lock, use **D — Detect SD2 now**. Detection retries enumeration five times at one-second intervals. Manual detection also accepts a unique ROMS2 label. Never remove an active card. Close games, choose **Safely unmount SD2**, and wait for confirmation. Use **Activate/switch** to change cards. Automatic insertion never switches cards or restarts the frontend. Open the manager and exit to request a list refresh after automatic activation. A volume already mounted elsewhere must first be safely unmounted.
+
+Run `bash tests/insert.sh` for simulated discovery. In a disposable Linux VM only, run `unshare -m --propagation private bash tests/insert.sh --vm` or `unshare -m --propagation private bash tests/stress-vm.sh 5000` (also accepts 10000). These tests simulate card detection and use real game bind mounts.

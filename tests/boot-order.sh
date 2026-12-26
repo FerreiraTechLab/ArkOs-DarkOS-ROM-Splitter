@@ -27,6 +27,11 @@ if grep -Eq '^(Requires|Wants)=roms2-manager.service$' "$dropin"; then
   exit 1
 fi
 
+rule="$ROMS2_SYSTEMD_DIR/udev/rules.d/95-roms2-insert.rules"
+unit="$ROMS2_SYSTEMD_DIR/roms2-insert@.service"
+grep -q 'SYSTEMD_WANTS' "$rule"
+grep -q -- '--insert %i' "$unit"
 bash "$app_dir/uninstall.sh" > "$test_root/uninstall-output"
+[[ ! -e "$rule" && ! -e "$unit" ]]
 [[ ! -e "$service" && ! -e "$dropin" ]]
 printf 'boot-order-tests-ok\n'

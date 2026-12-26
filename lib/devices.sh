@@ -5,7 +5,7 @@ root_parent_device() {
   local src pk
   src="$(findmnt -n -o SOURCE / 2>/dev/null || true)"
   [[ -n "$src" ]] || return 1
-  pk="$(lsblk -no PKNAME "$src" 2>/dev/null | head -n1)"
+  pk="$(lsblk -no PKNAME "${src%%\[*}" 2>/dev/null | head -n1)"
   [[ -n "$pk" ]] && printf '/dev/%s\n' "$pk"
 }
 
@@ -13,7 +13,7 @@ roms_parent_device() {
   local src pk
   src="$(findmnt -n -o SOURCE "$ROMS_ROOT" 2>/dev/null || true)"
   [[ -n "$src" ]] || return 1
-  pk="$(lsblk -no PKNAME "$src" 2>/dev/null | head -n1)"
+  pk="$(lsblk -no PKNAME "${src%%\[*}" 2>/dev/null | head -n1)"
   [[ -n "$pk" ]] && printf '/dev/%s\n' "$pk"
 }
 
@@ -22,6 +22,7 @@ list_candidate_sd2_devices() {
   rootdev="$(root_parent_device || true)"
   romsdev="$(roms_parent_device || true)"
 
+  [[ -n "$rootdev" && -n "$romsdev" ]] || return 1
   lsblk -dpno NAME,TYPE,RM,SIZE,MODEL | while read -r name type rm size model; do
     [[ "$type" == "disk" ]] || continue
     [[ "$name" == "$rootdev" ]] && continue
@@ -36,16 +37,28 @@ list_candidate_sd2_devices() {
 
 find_sd2_partition() {
   load_config
-  if [[ -n "${ROMS2_UUID:-}" ]]; then
-    local byuuid
-    byuuid="$(blkid -U "$ROMS2_UUID" 2>/dev/null || true)"
-    [[ -b "$byuuid" ]] && { printf '%s\n' "$byuuid"; return 0; }
-  fi
-
-  local dev
+  local dev part type fs uuid label fallback="" count=0 selected="" matches=0
   while IFS='|' read -r dev _ _; do
-    lsblk -lnpo NAME,TYPE,LABEL "$dev" | awk '$2=="part" && $3=="ROMS2"{print $1; exit}'
+    [[ -n "$dev" ]] || continue
+    while read -r part type fs uuid label; do
+      [[ "$type" == part && "$fs" == exfat && -n "$uuid" ]] || continue
+      if [[ -n "${ROMS2_UUID:-}" && "$uuid" == "$ROMS2_UUID" ]]; then
+        selected="$part"
+        matches=$((matches+1))
+      fi
+      if [[ "$label" == ROMS2 ]]; then
+        fallback="$part"
+        count=$((count + 1))
+      fi
+    done < <(lsblk -nrpo NAME,TYPE,FSTYPE,UUID,LABEL "$dev")
   done < <(list_candidate_sd2_devices)
+  if ((matches)); then
+    [[ $matches == 1 ]] || return 1
+    printf '%s\n' "$selected"
+    return 0
+  fi
+  [[ "${1:-}" != registered && "$count" == 1 ]] || return 1
+  printf '%s\n' "$fallback"
 }
 
 validate_not_system_device() {
@@ -68,4 +81,26 @@ sd2_info() {
     return 0
   fi
   lsblk -no NAME,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS "$part"
+}
+
+# Never fall back to a label on an unsolicited device event.
+runtime_partition() {
+  local event=$1 match
+  match=$(find_sd2_partition registered) || return 1
+  [[ -z "$event" || "$match" == "/dev/$event" ]] || return 1
+  printf '%s\n' "$match"
+}
+
+wait_sd2_partition() {
+  local event=$1 attempt part
+  for attempt in 1 2 3 4 5; do
+    if [[ "$event" == manual ]]; then
+      part=$(find_sd2_partition) || part=""
+    else
+      part=$(runtime_partition "$event") || part=""
+    fi
+    if [[ -n "$part" ]]; then printf '%s\n' "$part"; return 0; fi
+    if ((attempt < 5)); then sleep 1; fi
+  done
+  return 1
 }

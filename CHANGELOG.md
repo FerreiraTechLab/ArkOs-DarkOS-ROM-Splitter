@@ -4,7 +4,7 @@ All notable changes to ROM Splitter will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Unreleased][Unreleased]
 
 ### Planned
 
@@ -43,7 +43,7 @@ Install directly over the last public candidate, **rc15**. rc16 and rc17 were no
 - rc18 opened and restored SD2 games on an R36H after the exFAT startup correction. Direct rc15-to-rc18 upgrade has automated local coverage but still needs real-device confirmation.
 - Keep any `.rom-splitter-recovery.*` backup until the recovered games have been tested.
 
-## [1.0.0-rc15] - 2026-09-13
+## [1.0.0-rc15][1.0.0-rc15] - 2026-09-13
 
 ### Added
 
@@ -51,7 +51,7 @@ Install directly over the last public candidate, **rc15**. rc16 and rc17 were no
 
 Uninstall menu orchestration and the SD2-bind detection logic passed local tests; handheld validation remains pending.
 
-## [1.0.0-rc14] - 2026-09-13
+## [1.0.0-rc14][1.0.0-rc14] - 2026-09-13
 
 ### Added
 
@@ -60,7 +60,7 @@ Uninstall menu orchestration and the SD2-bind detection logic passed local tests
 
 Version selection, rollback choice and reinstall cancellation passed local tests; handheld validation remains pending.
 
-## [1.0.0-rc13] - 2026-09-13
+## [1.0.0-rc13][1.0.0-rc13] - 2026-09-13
 
 ### Fixed
 
@@ -69,7 +69,7 @@ Version selection, rollback choice and reinstall cancellation passed local tests
 
 The R36H log identified the temporary-file permission error. The revised installer passed local checks and awaits real-device confirmation.
 
-## [1.0.0-rc12] - 2026-09-13
+## [1.0.0-rc12][1.0.0-rc12] - 2026-09-13
 
 ### Changed
 
@@ -79,7 +79,7 @@ The R36H log identified the temporary-file permission error. The revised install
 
 Installer flow and battery cutoff passed local checks; real-device validation remains pending.
 
-## [1.0.0-rc11] - 2026-09-13
+## [1.0.0-rc11][1.0.0-rc11] - 2026-09-13
 
 ### Added
 
@@ -87,7 +87,7 @@ Installer flow and battery cutoff passed local checks; real-device validation re
 
 Battery guard boundary and unavailable-reading cases passed local checks; real-device validation remains pending.
 
-## [1.0.0-rc10] - 2026-09-13
+## [1.0.0-rc10][1.0.0-rc10] - 2026-09-13
 
 ### Added
 
@@ -100,7 +100,7 @@ Battery guard boundary and unavailable-reading cases passed local checks; real-d
 
 Restart prompts and permanent deletion passed local checks; hardware validation remains pending.
 
-## [1.0.0-rc9] - 2026-09-13
+## [1.0.0-rc9][1.0.0-rc9] - 2026-09-13
 
 ### Fixed
 
@@ -111,7 +111,7 @@ Restart prompts and permanent deletion passed local checks; hardware validation 
 
 Missing-card flows passed local checks; real-device confirmation remains pending.
 
-## [1.0.0-rc8] - 2026-09-13
+## [1.0.0-rc8][1.0.0-rc8] - 2026-09-13
 
 ### Fixed
 
@@ -120,7 +120,7 @@ Missing-card flows passed local checks; real-device confirmation remains pending
 
 The repair flow passed local demo and failure-path checks; real-device validation remains pending.
 
-## [1.0.0-rc7] - 2026-09-13
+## [1.0.0-rc7][1.0.0-rc7] - 2026-09-13
 
 ### Fixed
 
@@ -128,7 +128,7 @@ The repair flow passed local demo and failure-path checks; real-device validatio
 
 Validated the Parted command on a temporary disk image; real-device formatting is still pending.
 
-## [1.0.0-rc6] - 2026-09-13
+## [1.0.0-rc6][1.0.0-rc6] - 2026-09-13
 
 ### Changed
 
@@ -138,7 +138,7 @@ Validated the Parted command on a temporary disk image; real-device formatting i
 
 Installer fallback and simulated package installation passed local tests; real-device confirmation remains pending.
 
-## [1.0.0-rc5] - 2026-09-13
+## [1.0.0-rc5][1.0.0-rc5] - 2026-09-13
 
 ### Fixed
 
@@ -148,7 +148,7 @@ Installer fallback and simulated package installation passed local tests; real-d
 
 Verified locally with a missing-tool scenario; real-device validation remains pending.
 
-## [1.0.0-rc4] - 2026-09-13
+## [1.0.0-rc4][1.0.0-rc4] - 2026-09-13
 
 ### Fixed
 
@@ -158,7 +158,7 @@ Verified locally with a missing-tool scenario; real-device validation remains pe
 
 These interface changes passed local checks and still need real-device confirmation.
 
-## [1.0.0-rc3] - 2026-09-13
+## [1.0.0-rc3][1.0.0-rc3] - 2026-09-13
 
 ### Changed
 
@@ -168,7 +168,7 @@ These interface changes passed local checks and still need real-device confirmat
 
 This workflow passed local safety checks and still needs real-device confirmation.
 
-## [1.0.0-rc2] - 2026-09-13
+## [1.0.0-rc2][1.0.0-rc2] - 2026-09-13
 
 ### Fixed
 
@@ -178,7 +178,7 @@ This workflow passed local safety checks and still needs real-device confirmatio
 
 These corrections passed local checks and still need real-device confirmation.
 
-## [1.0.0-rc1] - 2026-08-15
+## [1.0.0-rc1][1.0.0-rc1] - 2026-08-15
 
 First stable release candidate. No new functionality was added after 0.6.7-beta; this release promotes the tested beta code for final stabilization.
 
@@ -204,7 +204,7 @@ First stable release candidate. No new functionality was added after 0.6.7-beta;
 - Existing SD1/SD2 path conflicts are preserved and reported but require manual resolution.
 - Hardware validation outside the R36H/RG351MP-compatible ArkOS environment remains community-driven.
 
-## [0.6.7-beta] - 2026-08-11
+## [0.6.7-beta][0.6.7-beta] - 2026-08-11
 
 Release candidate for the first stable ROM Splitter version. This beta consolidates the complete dual-storage workflow and the fixes found during real-device testing.
 
@@ -258,7 +258,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Existing SD1/SD2 path conflicts are reported and preserved but require manual resolution.
 - Formatting should continue to be tested with expendable media until the stable release.
 
-## [0.6.6-beta] - 2026-08-11
+## [0.6.6-beta][0.6.6-beta] - 2026-08-11
 
 ### Fixed
 
@@ -266,7 +266,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Fixed the application closing after a completed copy instead of showing its result dialog.
 - The adaptive dialog-size helper now always returns success and cannot trigger Bash `set -e` for short text.
 
-## [0.6.5-beta] - 2026-08-11
+## [0.6.5-beta][0.6.5-beta] - 2026-08-11
 
 ### Fixed
 
@@ -280,7 +280,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - SD1 discovery displays the current system and processed/total count; SD2 reports manifest processing.
 - The discovered system list is reused by the following menu instead of being calculated a second time.
 
-## [0.6.4-beta] - 2026-08-11
+## [0.6.4-beta][0.6.4-beta] - 2026-08-11
 
 ### Changed
 
@@ -289,7 +289,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Scanning, copying and verification gauges now use a more compact 9×68 layout.
 - Short dialogs use a 60-column width and expand only when their content requires additional space.
 
-## [0.6.3-beta] - 2026-08-11
+## [0.6.3-beta][0.6.3-beta] - 2026-08-11
 
 ### Fixed
 
@@ -300,7 +300,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Short menus now use a compact one-line navigation hint, 60-column width and content-based height.
 - The SD1/SD2 selector is reduced to 9 rows, while detailed X/L1/R1 help remains available where it is relevant in game checklists.
 
-## [0.6.2-beta] - 2026-08-11
+## [0.6.2-beta][0.6.2-beta] - 2026-08-11
 
 ### Fixed
 
@@ -312,7 +312,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Dialog menu height now adapts to the number of options, reducing unused gray space in short menus such as the SD1/SD2 selector.
 - Long system and main-menu lists retain their previous maximum dimensions and pagination.
 
-## [0.6.1-beta] - 2026-08-11
+## [0.6.1-beta][0.6.1-beta] - 2026-08-11
 
 ### Added
 
@@ -320,7 +320,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - The scan displays the current system/item, processed/total count, linked items, conflicts and failures.
 - The existing result dialog remains available after the progress gauge closes.
 
-## [0.6.0-beta] - 2026-08-10
+## [0.6.0-beta][0.6.0-beta] - 2026-08-10
 
 ### Added
 
@@ -334,7 +334,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Moving or deleting games invalidates the current filtered view so systems and locations remain accurate.
 - Empty selections and cancelled dialogs continue to reuse the prepared in-system cache without rescanning.
 
-## [0.5.0-beta] - 2026-08-09
+## [0.5.0-beta][0.5.0-beta] - 2026-08-09
 
 ### Added
 
@@ -355,7 +355,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Existing non-managed SD1 files and non-empty directories block activation instead of being overwritten or hidden by a bind mount.
 - Legacy installations migrate only mounted targets or safe empty placeholders from the previous local manifest into the bind registry.
 
-## [0.4.4-beta] - 2026-08-09
+## [0.4.4-beta][0.4.4-beta] - 2026-08-09
 
 ### Performance
 
@@ -363,7 +363,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 - Pressing A without a selection, dismissing its warning, or cancelling an action no longer rescans the system.
 - Invalidates and rebuilds the list only after switching systems or completing an operation that may change game locations or membership.
 
-## [0.4.3-beta] - 2026-08-09
+## [0.4.3-beta][0.4.3-beta] - 2026-08-09
 
 ### Added
 
@@ -375,7 +375,7 @@ Release candidate for the first stable ROM Splitter version. This beta consolida
 
 - Transfer feedback now clearly separates copying, integrity verification and finalization so the application no longer appears frozen at 100%.
 
-## [0.4.2-beta] - 2026-08-09
+## [0.4.2-beta][0.4.2-beta] - 2026-08-09
 
 First public beta candidate tested on an R36H running an ArkOS image that identifies the device as `RG351MP`.
 
@@ -399,14 +399,14 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Existing conflicts where the same path contains different games on SD1 and SD2 are reported and skipped for manual resolution.
 - Shared files referenced by multiple playlists are not yet tracked through a global dependency index.
 
-## [0.4.1] - 2026-08-09
+## [0.4.1][0.4.1] - 2026-08-09
 
 ### Added
 
 - Added a progressive scanning gauge whenever a system game list is opened or refreshed.
 - The gauge reports storage scanning, logical group resolution and menu preparation progress with processed/total item counts.
 
-## [0.4.0] - 2026-08-09
+## [0.4.0][0.4.0] - 2026-08-09
 
 ### Added
 
@@ -420,7 +420,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Pressing A without marking a game now displays a selection-required message and returns to the game list.
 - Game and system screens now use nested navigation loops so each B press returns exactly one screen.
 
-## [0.3.1] - 2026-08-09
+## [0.3.1][0.3.1] - 2026-08-09
 
 ### Fixed
 
@@ -441,7 +441,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Launcher path-related lines are parsed once instead of once per candidate directory.
 - Recursive PortMaster directory size calculation is deferred until games are selected, avoiding a full scan of every installed port before displaying the list.
 
-## [0.3.0] - 2026-08-09
+## [0.3.0][0.3.0] - 2026-08-09
 
 ### Added
 
@@ -455,7 +455,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Name-based matching remains the fast first choice, while launcher inspection is used as a fallback.
 - Multiple possible directory references are treated as an ambiguity and blocked instead of guessed.
 
-## [0.2.6] - 2026-08-09
+## [0.2.6][0.2.6] - 2026-08-09
 
 ### Performance
 
@@ -464,14 +464,14 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Reuses cached dependency sizes when calculating CUE, M3U and PortMaster logical groups.
 - Limits recursive size calculations to directory-based games, substantially reducing list loading time for systems containing many file-based ROMs.
 
-## [0.2.5] - 2026-08-09
+## [0.2.5][0.2.5] - 2026-08-09
 
 ### Fixed
 
 - Removed the duplicate `b = repeat` mapping that could override or interfere with `b = esc` on the R36H `gptokeyb` implementation.
 - B now emits only Escape, providing reliable previous-screen navigation in `dialog` menus.
 
-## [0.2.4] - 2026-08-09
+## [0.2.4][0.2.4] - 2026-08-09
 
 ### Fixed
 
@@ -480,7 +480,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Replaced the non-portable three-argument `awk match()` expression with a parser compatible with the awk implementations commonly shipped by ArkOS/dArkOS.
 - Suppressed duplicate percentage updates and emits the final 100% only after the rsync output stream closes.
 
-## [0.2.3] - 2026-08-09
+## [0.2.3][0.2.3] - 2026-08-09
 
 ### Fixed
 
@@ -490,7 +490,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Mapped START to Escape and retained A as Enter.
 - Kept the firmware's original `/opt/inttools/keys.gptk` unchanged.
 
-## [0.2.2] - 2026-08-09
+## [0.2.2][0.2.2] - 2026-08-09
 
 ### Fixed
 
@@ -500,7 +500,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Prevented a second mapper from starting when either `gptokeyb` or `oga_controls` is already active.
 - Ensured a mapper started by ROM Splitter is stopped when the application exits.
 
-## [0.2.1] - 2026-08-09
+## [0.2.1][0.2.1] - 2026-08-09
 
 ### Fixed
 
@@ -513,7 +513,7 @@ First public beta candidate tested on an R36H running an ArkOS image that identi
 - Confirmed from an R36H trace that the application and `dialog` menu initialize correctly when a TTY is available.
 - Confirmed that this R36H image identifies itself as `RG351MP` and does not provide `oga_controls` in the standard searched locations.
 
-## [0.2.0] - 2026-08-08
+## [0.2.0][0.2.0] - 2026-08-08
 
 ### Added
 

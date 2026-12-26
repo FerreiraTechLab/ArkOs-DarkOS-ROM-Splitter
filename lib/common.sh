@@ -14,8 +14,8 @@ CONFIG_FILE="$CONFIG_DIR/roms2.conf"
 LOG_FILE="$LOG_DIR/roms2-manager.log"
 
 log() {
-  mkdir -p "$LOG_DIR"
-  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG_FILE"
+  [[ -d "$LOG_DIR" ]] || mkdir -p "$LOG_DIR"
+  printf '%(%Y-%m-%d %H:%M:%S)T %s\n' -1 "$*" >> "$LOG_FILE"
 }
 
 fail() {

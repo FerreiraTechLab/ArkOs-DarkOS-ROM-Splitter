@@ -58,7 +58,8 @@ cat > "$SERVICE_TMP" <<EOF2
 Description=ROM Splitter SD2 bind mount restoration
 After=local-fs.target
 Before=emulationstation.service
-StartLimitIntervalSec=0
+StartLimitIntervalSec=60s
+StartLimitBurst=3
 
 [Service]
 Type=oneshot
@@ -81,7 +82,24 @@ After=roms2-manager.service
 EOF2
 sudo mkdir -p "$ES_DROPIN_DIR"
 sudo cp "$ES_DROPIN_TMP" "$ES_DROPIN"
+# Keep overridden installation roots isolated in tests and staging.
+rules_dir="${SYSTEMD_DIR%/systemd/system}/udev/rules.d"
+sudo mkdir -p "$rules_dir"
+cat > "$SERVICE_TMP" <<EOF2
+[Unit]
+Description=ROM Splitter detect inserted SD2 %I
+After=local-fs.target roms2-manager.service
+[Service]
+Type=oneshot
+ExecStart=$BASE_DIR/boot/roms2-mount.sh --insert %i
+EOF2
+sudo cp "$SERVICE_TMP" "$SYSTEMD_DIR/roms2-insert@.service"
+cat > "$SERVICE_TMP" <<'EOF2'
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", KERNEL=="mmcblk*p*|sd*[0-9]|nvme*n*p*", ENV{ID_FS_TYPE}=="exfat", TAG+="systemd", ENV{SYSTEMD_WANTS}+="roms2-insert@%k.service"
+EOF2
+sudo cp "$SERVICE_TMP" "$rules_dir/95-roms2-insert.rules"
 sudo systemctl daemon-reload
+if [[ "$SYSTEMD_DIR" == /etc/systemd/system ]]; then sudo udevadm control --reload-rules; fi
 sudo systemctl enable roms2-manager.service
 
 if [[ "${ROM_SPLITTER_SKIP_OPTIONAL_DEPS:-0}" != 1 ]]; then

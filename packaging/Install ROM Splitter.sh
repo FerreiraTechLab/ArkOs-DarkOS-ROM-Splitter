@@ -349,6 +349,8 @@ deactivate_before_uninstall() {
 remove_installed_files() {
   progress 15 'Disabling boot service...'
   sudo systemctl disable --now roms2-manager.service >>"$LOG_FILE" 2>&1 || true
+  sudo rm -f "$SYSTEMD_DIR/roms2-insert@.service" "${SYSTEMD_DIR%/systemd/system}/udev/rules.d/95-roms2-insert.rules"
+  if [[ "$SYSTEMD_DIR" == /etc/systemd/system ]]; then sudo udevadm control --reload-rules; fi
   sudo rm -f "$SYSTEMD_DIR/roms2-manager.service" \
     "$SYSTEMD_DIR/emulationstation.service.d/rom-splitter.conf" >>"$LOG_FILE" 2>&1 || return 1
   sudo systemctl daemon-reload >>"$LOG_FILE" 2>&1 || return 1

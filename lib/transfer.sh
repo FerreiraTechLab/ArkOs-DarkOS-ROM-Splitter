@@ -188,6 +188,7 @@ verify_directory_checksums() {
 }
 
 move_to_sd2() {
+  expand_system_binds || return 1
   local rel="$1"
   validate_manifest_rel "$rel" || { fail "Invalid or unsupported item path: $rel"; return 1; }
   mount_sd2 || return 1
@@ -232,6 +233,7 @@ move_to_sd2() {
 }
 
 move_to_sd1() {
+  expand_system_binds || return 1
   local rel="$1"
   validate_manifest_rel "$rel" || { fail "Invalid or unsupported item path: $rel"; return 1; }
   mount_sd2 || return 1
@@ -244,7 +246,9 @@ move_to_sd1() {
   (( free > size + 10485760 )) || { fail "Not enough free space on SD1."; return 1; }
   kind="file"; [[ -d "$src" ]] && kind="dir"
 
-  unbind_one "$dst"
+  [[ ! "$ROMS_ROOT/${rel%%/*}" -ef "$ROMS2_ROOT/${rel%%/*}" ]] || return 1
+  unbind_one "$dst" || return 1
+  [[ ! -e "$dst" ]] || safe_managed_placeholder "$dst" "$kind" || return 1
   rm -rf -- "$dst"
   mkdir -p "$(dirname "$dst")"
 
@@ -328,10 +332,12 @@ move_group_to_sd1() {
 }
 
 delete_item_permanently() {
+  expand_system_binds || return 1
   local rel="$1" location src_sd1 src_sd2
   src_sd1="$ROMS_ROOT/$rel"
   src_sd2="$ROMS2_ROOT/$rel"
   validate_manifest_rel "$rel" || { fail "Invalid or unsupported item path: $rel"; return 1; }
+  [[ ! "$ROMS_ROOT/${rel%%/*}" -ef "$ROMS2_ROOT/${rel%%/*}" ]] || return 1
   location="$(item_location "$rel")"
 
   case "$location" in
@@ -341,7 +347,10 @@ delete_item_permanently() {
       ;;
     SD2)
       unbind_one "$src_sd1" || { fail "Could not unmount before deleting: $rel"; return 1; }
-      rm -rf -- "$src_sd1"
+      if [[ -e "$src_sd1" || -L "$src_sd1" ]]; then
+        safe_managed_placeholder "$src_sd1" file || safe_managed_placeholder "$src_sd1" dir || return 1
+        rm -rf -- "$src_sd1" || return 1
+      fi
       rm -rf -- "$src_sd2" || { fail "Could not delete from SD2: $rel"; return 1; }
       mark_game_library_mutation
       manifest_remove "$rel"
@@ -349,7 +358,7 @@ delete_item_permanently() {
     SD2-unmounted)
       rm -rf -- "$src_sd2" || { fail "Could not delete from SD2: $rel"; return 1; }
       mark_game_library_mutation
-      rm -rf -- "$src_sd1"
+      # An unmounted entry may have a real SD1 conflict. Preserve it.
       manifest_remove "$rel"
       ;;
     *) fail "Game item was not found for deletion: $rel"; return 1 ;;
@@ -377,6 +386,7 @@ delete_game_group() {
 }
 
 repair_storage() {
+  expand_system_binds || return 1
   local progress_fd="${1:-}" status_file="${2:-}" total=0 processed=0 new_binds=0
   inventory_progress "$progress_fd" 2 "Checking the active SD2 card..."
   mount_sd2 || return 1
@@ -414,6 +424,7 @@ IMPORT_CONFLICTS=0
 IMPORT_FAILED=0
 
 import_new_sd2_items() {
+  expand_system_binds || return 1
   local progress_fd="${1:-}" status_file="${2:-}" inventory_file total=0 processed=0 percentage status_text
   mount_sd2 || return 1
   IMPORT_ADDED=0

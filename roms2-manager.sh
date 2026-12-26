@@ -24,6 +24,10 @@ source "$BASE_DIR/lib/ui.sh"
 
 require_root_or_sudo
 ensure_runtime_dirs
+# Close the lock in the child so controller helpers cannot retain it.
+if [[ "${1:-}" != --locked && "${ROMS2_DEMO:-0}" != 1 ]]; then
+  exec flock -w 10 -o "$STATE_DIR" bash "$BASE_DIR/roms2-manager.sh" --locked
+fi
 if [[ "${ROMS2_DEMO:-0}" == 1 ]]; then
   mkdir -p "$ROMS_ROOT/psx" "$ROMS_ROOT/dreamcast" "$ROMS_ROOT/atari2600"
   if [[ ! -e "$ROMS_ROOT/psx/Final Fantasy VII.m3u" ]]; then

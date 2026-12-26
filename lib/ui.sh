@@ -547,6 +547,21 @@ repair_storage_ui() {
   return 0
 }
 
+detect_sd2_ui() {
+  local rc=0
+  ui_infobox "Detect SD2" "Checking for a registered card or a unique ROMS2 volume..."
+  ui_backend_quiet detect_inserted_sd2 manual || rc=$?
+  case "$rc" in
+    0) ((SWITCH_NEW_BINDS == 0)) || ES_RESTART_PENDING=1
+       ui_msg "Detect SD2" "Active: $CURRENT_SD2_UUID\nLinked: $SWITCH_BOUND   Conflicts: $SWITCH_CONFLICTS   Missing: $SWITCH_MISSING" ;;
+    1) ui_msg "Detect SD2" "No eligible card. Check the configured UUID or use a single exFAT partition labeled ROMS2." ;;
+    2) ui_msg "Detect SD2" "Mount point already in use. Nothing changed. Use Repair for missing links or Switch to change cards." ;;
+    3) ui_msg "Detect SD2" "Card already mounted elsewhere. Unmount it safely first." ;;
+    4) ui_msg "Detect SD2" "Previous links remain. Close games and use Activate/switch SD2 card." ;;
+    *) ui_msg "Detect SD2" "Activation failed. See diagnostics before removing the card." ;;
+  esac
+}
+
 switch_sd2_ui() {
   local old_card new_card had_binds=0
   old_card="$(active_card_id || true)"
@@ -564,7 +579,7 @@ switch_sd2_ui() {
     "The previous SD2 is safely deactivated.\n\nRemove it, insert the desired ROMS2 card, then choose Yes to activate its profile.\n\nChoose No to leave SD2 disconnected." || return 0
 
   ui_infobox "Switch SD2" "Detecting the inserted card and rebuilding its game links..."
-  if ui_backend_quiet activate_inserted_sd2; then
+  if wait_sd2_partition manual >/dev/null && ui_backend_quiet activate_inserted_sd2; then
     new_card="$(active_card_id || true)"
     if ((SWITCH_NEW_BINDS > 0)); then ES_RESTART_PENDING=1; fi
     ui_msg "Switch SD2" \
@@ -588,6 +603,10 @@ unmount_sd2_ui() {
 }
 
 main_menu() {
+  if [[ -f "$STATE_DIR/.refresh-pending" ]]; then
+    ES_RESTART_PENDING=1
+    rm -f -- "$STATE_DIR/.refresh-pending"
+  fi
   while true; do
     local choice
     if ! choice="$(ui_menu "ROM Splitter v$APP_VERSION" "ArkOS Dual Storage Manager" \
@@ -596,6 +615,7 @@ main_menu() {
       "3" "Storage information" \
       "4" "Prepare/format SD2" \
       "5" "Repair/rebuild bind mounts" \
+      "D" "Detect SD2 now" \
       "6" "Activate/switch SD2 card" \
       "7" "Safely unmount SD2" \
       "8" "Diagnostics" \
@@ -611,6 +631,7 @@ main_menu() {
       3) show_storage_info ;;
       4) format_sd2_ui ;;
       5) repair_storage_ui ;;
+      D) detect_sd2_ui ;;
       6) switch_sd2_ui ;;
       7) unmount_sd2_ui ;;
       8) show_diagnostics ;;
